@@ -1,0 +1,62 @@
+package Swing;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.io.*;
+
+public class FileChooserExample extends JFrame implements ActionListener {
+    JButton openButton;
+    JTextArea textArea;
+    JScrollPane scrollPane;
+
+    public FileChooserExample() {
+        super("File Chooser Example");
+
+        // Create components
+        openButton = new JButton("Open File");
+        openButton.addActionListener(this);
+
+        textArea = new JTextArea();
+        textArea.setEditable(false);
+
+        scrollPane = new JScrollPane(textArea);
+        scrollPane.setPreferredSize(new Dimension(500, 400));
+
+        // Layout
+        setLayout(new BorderLayout());
+        add(openButton, BorderLayout.NORTH);
+        add(scrollPane, BorderLayout.CENTER);
+
+        // Frame settings
+        setSize(600, 500);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setVisible(true);
+    }
+
+    public void actionPerformed(ActionEvent e) {
+        JFileChooser fileChooser = new JFileChooser();
+        int result = fileChooser.showOpenDialog(this);
+
+        if (result == JFileChooser.APPROVE_OPTION) {
+            File file = fileChooser.getSelectedFile();
+            displayFileContent(file);
+        }
+    }
+
+    private void displayFileContent(File file) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+            textArea.setText("");  // Clear previous text
+            String line;
+            while ((line = reader.readLine()) != null) {
+                textArea.append(line + "\n");
+            }
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Error reading file: " + ex.getMessage());
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> new FileChooserExample());
+    }
+}
